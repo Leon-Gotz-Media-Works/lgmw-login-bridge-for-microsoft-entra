@@ -48,16 +48,17 @@ class LGMW_SSO_Log {
 
 	public static function label( $event ) {
 		$labels = array(
-			'login'          => __( 'Signed in', 'lgmw-sso-for-microsoft-entra' ),
-			'linked'         => __( 'Account linked', 'lgmw-sso-for-microsoft-entra' ),
-			'linked_email'   => __( 'Account linked by e-mail address', 'lgmw-sso-for-microsoft-entra' ),
-			'unlinked'       => __( 'Link removed', 'lgmw-sso-for-microsoft-entra' ),
-			'created'        => __( 'Account created', 'lgmw-sso-for-microsoft-entra' ),
-			'added_to_site'  => __( 'Added to site', 'lgmw-sso-for-microsoft-entra' ),
-			'role'           => __( 'Role changed', 'lgmw-sso-for-microsoft-entra' ),
-			'denied'         => __( 'Sign-in refused', 'lgmw-sso-for-microsoft-entra' ),
-			'error'          => __( 'Error', 'lgmw-sso-for-microsoft-entra' ),
-			'settings'       => __( 'Settings changed', 'lgmw-sso-for-microsoft-entra' ),
+			'login'          => __( 'Signed in', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'linked'         => __( 'Account linked', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'linked_email'   => __( 'Account linked by e-mail address', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'code_sent'      => __( 'Confirmation code sent', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'unlinked'       => __( 'Link removed', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'created'        => __( 'Account created', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'added_to_site'  => __( 'Added to site', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'role'           => __( 'Role changed', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'denied'         => __( 'Sign-in refused', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'error'          => __( 'Error', 'lgmw-login-bridge-for-microsoft-entra' ),
+			'settings'       => __( 'Settings changed', 'lgmw-login-bridge-for-microsoft-entra' ),
 		);
 		return $labels[ $event ] ?? $event;
 	}

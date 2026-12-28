@@ -1,4 +1,4 @@
-# LGMW SSO for Microsoft Entra ID
+# LGMW Login Bridge for Microsoft Entra ID
 
 WordPress plugin: sign in with Microsoft Entra ID (OpenID Connect, authorization code + PKCE). Accounts are linked by `oid` + `tid`, roles can follow Entra groups. Single site and multisite.
 
@@ -21,7 +21,7 @@ Requirements: WordPress 6.4+, PHP 8.0+ with OpenSSL.
 - Groups: `POST /me/checkMemberGroups` with the configured group IDs only. First matching row in the table wins.
 - Codes and ID tokens that are not accepted are counted per IP (IPv6: /64; hashed, filter `lgmw_sso_client_ip`); 20 within a fixed 15-minute window block further attempts. Callbacks without a valid state are neither counted nor logged, refusals after a valid sign-in are logged only.
 - Guests (claim `idp` from another issuer, or `acct` = 1) are refused unless allowed per site, and never linked by e-mail.
-- Linking by e-mail (`link_email`): UPN, plus the `email` claim only with `xms_edov` = true. Only members of the site; administrators only with `link_email_admins` and never super admins or admins of another site. Only after the role check passed. Before the auth cookie is set, password, sessions and application passwords of the account are reset. Not linked: protected accounts, removed links and self-changed addresses (`lgmw_sso_manual`), two different matches, administrator roles from groups without `link_email_admins`. The old `transition_until` date is still honoured until it expires or the settings are saved.
+- Linking by e-mail (`link_email`): UPN, plus the `email` claim only with `xms_edov` = true. Only members of the site; administrators only with `link_email_admins` and never super admins or admins of another site. Only after the role check passed. Then an 8-digit code goes to the address of the WordPress account (`wp-login.php?action=lgmw-sso-confirm`); nobody is signed in and nothing is linked before it comes back. The code only works with the encrypted cookie `lgmw_sso_confirm` of the browser that signed in with Microsoft (15 min, five tries, five codes per account and hour); the database holds an HMAC of code and cookie key in `lgmw_sso_pending`. On confirmation the setting, the account, its address, the Microsoft IDs and `lgmw_sso_allow_login` are checked again. The password is not touched. Not linked: protected accounts, removed links and self-changed addresses (`lgmw_sso_manual`), two different matches, administrator roles from groups without `link_email_admins`. The old `transition_until` date is still honoured until it expires or the settings are saved.
 - Before the auth cookie is set: `wp_authenticate_spam_check()` and the filter `lgmw_sso_allow_login` (for new accounts also before they are created, with user ID 0).
 - Password lock: the login form gives the same answer for locked, wrong and unknown. Network-activated, the lock of one site counts on all sites for its members.
 - New accounts on a network need `add_new_users` or the switch on the plugin's network page.
@@ -30,9 +30,12 @@ Requirements: WordPress 6.4+, PHP 8.0+ with OpenSSL.
 
 ## Data
 
-User meta `lgmw_sso_oid`, `lgmw_sso_tid`, `lgmw_sso_linked` (time, how, Microsoft user name, site), `lgmw_sso_manual` (not linked automatically: `own_email` or `unlinked`). Options `lgmw_sso_app`, `lgmw_sso_secret` (site options when network-activated), `lgmw_sso_site`, `lgmw_sso_log`, `lgmw_sso_uri`. Uninstall removes the options; user meta only with `define( 'LGMW_SSO_REMOVE_DATA', true );`.
+User meta `lgmw_sso_oid`, `lgmw_sso_tid`, `lgmw_sso_linked` (time, how, Microsoft user name, site), `lgmw_sso_manual` (not linked automatically: `own_email` or `unlinked`), `lgmw_sso_pending` (hash of a confirmation code, 15 min). Options `lgmw_sso_app`, `lgmw_sso_secret` (site options when network-activated), `lgmw_sso_site`, `lgmw_sso_log`, `lgmw_sso_uri`. Uninstall removes the options; user meta only with `define( 'LGMW_SSO_REMOVE_DATA', true );`.
 
 ## Changes
+
+### 0.5.0 (28.12.2026)
+Neuer Name „LGMW Login Bridge for Microsoft Entra ID“, neuer Ordner `lgmw-login-bridge-for-microsoft-entra` (bisher „LGMW SSO for Microsoft Entra ID“). Präfixe, Optionen und Verknüpfungen bleiben gleich; solange das bisherige Plugin aktiv ist, ruht das neue, und beim Löschen des bisherigen bleiben die Einstellungen erhalten. Die Verknüpfung über die E-Mail-Adresse verlangt jetzt einen Code, der an die Adresse des WordPress-Kontos geht; das Passwort wird nicht mehr zurückgesetzt. Der Hinweis auf den ablaufenden Clientschlüssel steht nur noch im Dashboard, in der Plugin-Liste und auf der Einstellungsseite. Sprachdateien liegen nicht mehr im Paket, sondern am GitHub-Release (nach `wp-content/languages/plugins/`).
 
 ### 0.4.0 (24.12.2026)
 Sicherheit der E-Mail-Verknüpfung verbessert: Bisheriges Passwort, Sitzungen und Anwendungspasswörter enden, geschützte Konten und selbst geänderte Adressen werden nur im Profil verknüpft. Passwortsperre gilt im ganzen Netzwerk. Neue Konten brauchen im Netzwerk eine Erlaubnis, Beitritt nur über eine Gruppe oder „Neue Konten“. Drossel zählt nur, was Microsoft nicht bestätigt hat. Protokoll getrennt nach Änderungen und Anmeldungen. Neuer Filter `lgmw_sso_admin_caps`, Werkzeuge für Datenexport und Löschung.

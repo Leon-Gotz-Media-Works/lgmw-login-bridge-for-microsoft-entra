@@ -3,7 +3,7 @@
 // Usage: php tools/build-languages.php
 
 $root  = dirname( __DIR__ );
-$td    = 'lgmw-sso-for-microsoft-entra';
+$td    = 'lgmw-login-bridge-for-microsoft-entra';
 $tr    = require __DIR__ . '/de.php';
 $found = json_decode( shell_exec( 'php ' . escapeshellarg( __DIR__ . '/strings.php' ) ), true );
 
@@ -19,11 +19,11 @@ function lgmw_po_str( $s ) {
 
 foreach ( array( 'de_DE', 'de_DE_formal' ) as $locale ) {
 	$po  = "msgid \"\"\nmsgstr \"\"\n";
-	$po .= "\"Project-Id-Version: LGMW SSO for Microsoft Entra ID\\n\"\n";
+	$po .= "\"Project-Id-Version: LGMW Login Bridge for Microsoft Entra ID\\n\"\n";
 	$po .= "\"Language: {$locale}\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n";
 	$po .= "\"Plural-Forms: nplurals=2; plural=(n != 1);\\n\"\n\n";
 
-	$entries = array( '' => "Project-Id-Version: LGMW SSO for Microsoft Entra ID\nLanguage: {$locale}\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n" );
+	$entries = array( '' => "Project-Id-Version: LGMW Login Bridge for Microsoft Entra ID\nLanguage: {$locale}\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n" );
 	foreach ( $tr as $id => $str ) {
 		if ( is_array( $str ) ) {
 			list( $one, $many ) = explode( "\0", $id );

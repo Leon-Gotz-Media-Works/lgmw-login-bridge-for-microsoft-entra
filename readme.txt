@@ -1,10 +1,10 @@
-=== LGMW SSO for Microsoft Entra ID ===
+=== LGMW Login Bridge for Microsoft Entra ID ===
 Contributors: lgmw
 Tags: sso, microsoft, entra id, azure ad, login
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Adds a "Sign in with Microsoft" button to the WordPress login page. Uses OpenID 
 * Optional: create accounts on first sign-in.
 * Optional: roles from Entra groups, checked on every sign-in. Works without Entra ID P1 and without a groups claim in the token.
 * Optional: linked accounts may only sign in with Microsoft. Administrators and protected emergency accounts keep their password.
-* Optional: existing accounts are linked once by e-mail address on the first Microsoft sign-in (handy when moving from another SSO plugin). The previous WordPress password stops working then.
+* Optional: existing accounts are linked once by e-mail address on the first Microsoft sign-in (handy when moving from another SSO plugin). The person confirms this with a code that is sent to the e-mail address of their WordPress account.
 * Single sites and multisite networks (one app registration for the whole network).
 * The client secret is stored encrypted, or set as a constant in wp-config.php.
 
@@ -34,7 +34,7 @@ This plugin connects to Microsoft to sign people in. Nothing is sent before some
 Microsoft services agreement: https://www.microsoft.com/servicesagreement
 Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
 
-The plugin stores per user: Microsoft object ID, tenant ID, the Microsoft user name (preferred_username), the time and way of linking and the site where it happened. When an account is linked, the person gets an e-mail at the address of their WordPress account (sent through the site's normal mail setup). If a link was removed or someone changed their e-mail address themselves, a note says that the account is not linked automatically. The log keeps time, event, user ID and a short code for 90 days, without names, e-mail addresses, IP addresses or tokens. Sign-ins that Microsoft did not confirm are counted per IP address for up to 15 minutes; the address is stored only as a keyed hash. Tokens from Microsoft and group memberships are not stored. During sign-in an encrypted cookie (lgmw_sso_state) holds random values, the site and the page to return to for up to 10 minutes. The stored Microsoft data is included in the WordPress tools for exporting and erasing personal data.
+The plugin stores per user: Microsoft object ID, tenant ID, the Microsoft user name (preferred_username), the time and way of linking and the site where it happened. When an account is linked, the person gets an e-mail at the address of their WordPress account (sent through the site's normal mail setup). If a link was removed or someone changed their e-mail address themselves, a note says that the account is not linked automatically. The log keeps time, event, user ID and a short code for 90 days, without names, e-mail addresses, IP addresses or tokens. Sign-ins that Microsoft did not confirm are counted per IP address for up to 15 minutes; the address is stored only as a keyed hash. Tokens from Microsoft and group memberships are not stored. During sign-in an encrypted cookie (lgmw_sso_state) holds random values, the site and the page to return to for up to 10 minutes. While a link by e-mail address waits for its confirmation code, a hash of the code is stored with the account and a second encrypted cookie (lgmw_sso_confirm) holds the account, the Microsoft IDs and user name and the page to return to, both for up to 15 minutes. The number of codes sent to an account is counted for an hour. The stored Microsoft data is included in the WordPress tools for exporting and erasing personal data.
 
 == Installation ==
 
@@ -52,11 +52,19 @@ For group search on the settings page, add the delegated Microsoft Graph permiss
 
 = How are Microsoft accounts matched to WordPress users? =
 
-By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page (current password required, an e-mail confirms the link), an administrator turns on account creation, or "Link by e-mail address" links existing accounts once on the first sign-in. That uses the Microsoft user name, whose domain is always verified in the tenant, and the e-mail address only if the optional claim xms_edov confirms its domain. It never links guests, protected accounts, accounts that are not members of the site, accounts whose link was removed, or people who changed their e-mail address themselves. They link in their profile. Administrators of the site are linked this way only if "Administrators" is switched on as well; super admins and administrators of other sites of the network never.
+By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page (current password required, an e-mail confirms the link), an administrator turns on account creation, or "Link by e-mail address" links existing accounts once on the first sign-in, after the person entered a code sent to the address of their WordPress account. That uses the Microsoft user name, whose domain is always verified in the tenant, and the e-mail address only if the optional claim xms_edov confirms its domain. It never links guests, protected accounts, accounts that are not members of the site, accounts whose link was removed, or people who changed their e-mail address themselves. They link in their profile. Administrators of the site are linked this way only if "Administrators" is switched on as well; super admins and administrators of other sites of the network never.
 
-= What happens to the password when an account is linked by e-mail address? =
+= How does linking by e-mail address make sure it is the right person? =
 
-It stops working, together with all open sessions and application passwords of the account. The person gets an e-mail about it. Whoever wants to keep using a password sets a new one with "Lost your password?". Accounts that are linked in the profile keep their password.
+Microsoft confirms who signed in, but not who has used the WordPress account so far. So the plugin sends an 8-digit code to the e-mail address of the WordPress account and links the account only after that code was entered, in the same browser that signed in with Microsoft. The code is valid for 15 minutes and for five tries; at most five codes are sent per account and hour. Until then nobody is signed in and nothing about the account changes. The password stays as it is. The site has to be able to send e-mail for this.
+
+= I used "LGMW SSO for Microsoft Entra ID" before =
+
+That was the name of this plugin up to version 0.4.0. Install and activate this one, then deactivate and delete the former one. Settings and linked accounts are the same and stay. As long as the former plugin is active, this one does nothing. The redirect URI does not change.
+
+= Is there a German translation? =
+
+Yes. Until it is available through translate.wordpress.org, the language files are attached to the releases on GitHub. Put them into wp-content/languages/plugins/.
 
 = Someone gets "There is already an account with your e-mail address" =
 
@@ -68,7 +76,7 @@ Not by default. Guests are recognised by the idp claim (and acct, if configured)
 
 = Can I lock myself out? =
 
-Administrators and accounts marked as protected can always use a password. After linking by e-mail address, administrators set a new one with "Lost your password?"; protected accounts are never linked that way. On a network, an administrator of one site is still locked if another site they belong to as a normal member locks passwords. Roles of protected accounts are never changed. When groups may change administrators, saving the settings adds you to the protected accounts if none of them is an administrator, and the last administrator of a site is never demoted.
+Administrators and accounts marked as protected can always use a password. Protected accounts are never linked by e-mail address. On a network, an administrator of one site is still locked if another site they belong to as a normal member locks passwords. Roles of protected accounts are never changed. When groups may change administrators, saving the settings adds you to the protected accounts if none of them is an administrator, and the last administrator of a site is never demoted.
 
 = What happens when someone leaves the organization? =
 
@@ -80,7 +88,7 @@ Sign-ins that Microsoft did not confirm are counted per IP address (REMOTE_ADDR;
 
 = Can other plugins refuse a sign-in? =
 
-Yes, with the filter lgmw_sso_allow_login: return a WP_Error to refuse. For a new account it is asked before the account is created (with an empty user, ID 0) and again with the new user. Accounts marked as spam on a network are always refused.
+Yes, with the filter lgmw_sso_allow_login: return a WP_Error to refuse. For a new account it is asked before the account is created (with an empty user, ID 0) and again with the new user. For an account linked by e-mail address it is asked before the code is sent and again when the code is entered. Accounts marked as spam on a network are always refused.
 
 = Which roles count as administrator roles? =
 
@@ -100,9 +108,15 @@ Sign-in with Microsoft fails with a message. If groups are configured and cannot
 
 = How do I report a security issue? =
 
-Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-sso-for-microsoft-entra/security
+Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-login-bridge-for-microsoft-entra/security
 
 == Changelog ==
+
+= 0.5.0 =
+* New name: "LGMW Login Bridge for Microsoft Entra ID" (before: "LGMW SSO for Microsoft Entra ID"). Settings and linked accounts stay; see the FAQ for the change.
+* Linking by e-mail address now asks for a code that is sent to the e-mail address of the WordPress account. Nobody is signed in and nothing is linked before the code is entered. The password of the account is no longer reset.
+* The reminder about the expiring client secret only appears on the dashboard, the plugins screen and the settings page.
+* Language files are no longer part of the package.
 
 = 0.4.0 =
 * Linking by e-mail address is safer: the previous password, sessions and application passwords of the account end. Protected accounts, accounts with a removed link and people who changed their e-mail address themselves are only linked in the profile. If user name and e-mail address belong to two accounts, the sign-in is refused.
@@ -131,3 +145,8 @@ Please do not post it in the support forum. Report it privately as described in 
 
 = 0.1.0 =
 * First version.
+
+== Upgrade Notice ==
+
+= 0.5.0 =
+New plugin name and folder. Linking by e-mail address now needs a confirmation code, so the site must be able to send e-mail.

@@ -6,7 +6,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Identity is oid + tid. The e-mail address is only used once, to find the
  * account on the first Microsoft sign-in, and only if the site switched that
- * on. Never for guests or protected accounts. Administrators of this site only
+ * on. The account is linked after the person entered a code sent to that
+ * address. Never for guests or protected accounts. Administrators of this site only
  * if that is switched on as well; never super admins or administrators of
  * another site.
  */
@@ -18,6 +19,9 @@ class LGMW_SSO_Accounts {
 
 	/** Set if the account must not be linked by e-mail address: 'own_email' or 'unlinked'. */
 	const META_MANUAL = 'lgmw_sso_manual';
+
+	/** Hash of the confirmation code while a link by e-mail address waits for it. */
+	const META_PENDING = 'lgmw_sso_pending';
 
 	/** @var string Why match_by_email() left out the account it found, for the log. */
 	private static $skipped = '';
@@ -85,17 +89,7 @@ class LGMW_SSO_Accounts {
 			'blog' => get_current_blog_id(),
 		) );
 		delete_user_meta( $user_id, self::META_MANUAL );
-	}
-
-	/**
-	 * End every other way into the account: password, sessions, application
-	 * passwords. Used when an account is linked by e-mail address, before the
-	 * person is signed in. From then on it belongs to the Microsoft account.
-	 */
-	public static function reset_access( $user_id ) {
-		wp_set_password( wp_generate_password( 32, true, true ), $user_id );
-		WP_Session_Tokens::get_instance( $user_id )->destroy_all();
-		WP_Application_Passwords::delete_all_application_passwords( $user_id );
+		delete_user_meta( $user_id, self::META_PENDING );
 	}
 
 	/** Microsoft user name for display (stored when linking). */
@@ -139,6 +133,7 @@ class LGMW_SSO_Accounts {
 		delete_user_meta( $user_id, self::META_OID );
 		delete_user_meta( $user_id, self::META_TID );
 		delete_user_meta( $user_id, self::META_INFO );
+		delete_user_meta( $user_id, self::META_PENDING );
 		update_user_meta( $user_id, self::META_MANUAL, 'unlinked' );
 	}
 
@@ -268,7 +263,7 @@ class LGMW_SSO_Accounts {
 	 * other site and are no super admin: one site's setting must not open up
 	 * accounts that hold rights elsewhere. The same switch decides if the groups
 	 * would make the account an administrator. The caller links only after the
-	 * role check passed.
+	 * person confirmed the code and the role check passed.
 	 *
 	 * @param string|null $role Result of role_from_groups().
 	 * @return int|WP_Error User ID, 0 for none, error if the addresses belong to different accounts.
@@ -300,8 +295,12 @@ class LGMW_SSO_Accounts {
 		return $ids[0];
 	}
 
-	/** @return string '' if the account may be linked by e-mail address, else a short reason. */
-	private static function why_not_by_email( $user_id, $role ) {
+	/**
+	 * Asked when the account is found and again when the code is confirmed.
+	 *
+	 * @return string '' if the account may be linked by e-mail address, else a short reason.
+	 */
+	public static function why_not_by_email( $user_id, $role ) {
 		if ( self::has_link( $user_id ) ) {
 			return 'has_link';
 		}
@@ -394,7 +393,6 @@ class LGMW_SSO_Accounts {
 			if ( is_wp_error( add_user_to_blog( get_current_blog_id(), $id, $role ) ) ) {
 				// Refused by another plugin: do not leave an account behind that belongs to no site.
 				require_once ABSPATH . 'wp-admin/includes/ms.php';
-				require_once ABSPATH . 'wp-admin/includes/user.php';
 				wpmu_delete_user( $id );
 				return new WP_Error( 'lgmw_sso', 'add_to_site_failed' );
 			}

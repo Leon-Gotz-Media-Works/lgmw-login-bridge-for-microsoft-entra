@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: LGMW SSO for Microsoft Entra ID\n"
-"Language: de_DE_formal\n"
+"Project-Id-Version: LGMW Login Bridge for Microsoft Entra ID\n"
+"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -390,9 +390,6 @@ msgstr "Wird verschlüsselt gespeichert. Werden die Sicherheitsschlüssel (Salts
 msgid "Secret valid until"
 msgstr "Clientschlüssel gültig bis"
 
-msgid "Shown in Entra next to the secret. Administrators are reminded 30 days before it expires, because sign-in stops working after that date."
-msgstr "Steht in Entra neben dem Clientschlüssel. Administratoren werden 30 Tage vorher erinnert, denn nach diesem Datum funktioniert die Anmeldung nicht mehr."
-
 msgid "Leave empty for the standard text."
 msgstr "Leer lassen für den Standardtext."
 
@@ -497,9 +494,6 @@ msgstr "Bei der ersten Microsoft-Anmeldung über die E-Mail-Adresse verknüpfen"
 msgid "If the e-mail address in Microsoft differs from the user name, it is used as well, but only if Microsoft confirms that its domain is verified. For that, add the optional claim xms_edov to the ID token in the app registration (Token configuration)."
 msgstr "Weicht die E-Mail-Adresse in Microsoft vom Benutzernamen ab, wird sie ebenfalls verwendet, aber nur, wenn Microsoft bestätigt, dass ihre Domain verifiziert ist. Fügen Sie dazu in der App-Registrierung unter „Tokenkonfiguration“ den optionalen Anspruch xms_edov zum ID-Token hinzu."
 
-msgid "Existing accounts are linked by e-mail address on first sign-in."
-msgstr "Bestehende Konten werden bei der ersten Anmeldung über die E-Mail-Adresse verknüpft."
-
 msgid "Account linked by e-mail address"
 msgstr "Konto über E-Mail-Adresse verknüpft"
 
@@ -512,14 +506,8 @@ msgstr "Bestehende Konten verknüpft jede Person selbst unter Benutzer > Profil,
 msgid "Only the person can link their own account: in their profile, or automatically on first sign-in if linking by e-mail address is on."
 msgstr "Nur die Person selbst kann ihr Konto verknüpfen: im eigenen Profil oder automatisch bei der ersten Anmeldung, wenn die Verknüpfung über die E-Mail-Adresse eingeschaltet ist."
 
-msgid "Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Administrators are left out unless you switch that on below; they can always link their account themselves in their profile. The person gets an e-mail about the link."
-msgstr "Wer sich zum ersten Mal mit Microsoft anmeldet, wird mit dem bestehenden Konto verknüpft, dessen E-Mail-Adresse dem Microsoft-Benutzernamen entspricht (zum Beispiel name@example.com). Nur für Mitglieder Ihrer Organisation, die bereits zu dieser Website gehören. Administratoren sind ausgenommen, außer Sie schalten das unten ein; sie können ihr Konto jederzeit selbst im Profil verknüpfen. Die Person erhält eine E-Mail über die Verknüpfung."
-
 msgid "Link accounts with administrator rights by e-mail address as well"
 msgstr "Auch Konten mit Administratorrechten über die E-Mail-Adresse verknüpfen"
-
-msgid "Only together with the setting above. Caution: whoever may edit users in Microsoft 365 (for example a user administrator) could give a Microsoft account the user name of an administrator here and would then be an administrator of this site. Switch this on only if you trust everyone with these rights in Microsoft, and off again once the administrators are linked. Super admins and administrators of other sites of the network are never linked this way."
-msgstr "Nur zusammen mit der Einstellung darüber. Achtung: Wer in Microsoft 365 Benutzer bearbeiten darf (zum Beispiel ein Benutzeradministrator), könnte einem Microsoft-Konto den Benutzernamen eines Administrators von hier geben und wäre dann Administrator dieser Website. Schalten Sie das nur ein, wenn Sie allen mit diesen Rechten in Microsoft vertrauen, und wieder aus, sobald die Administratoren verknüpft sind. Super-Admins und Administratoren anderer Websites im Netzwerk werden nie auf diesem Weg verknüpft."
 
 msgid "People with an account on another site of the network can join this site if this is switched on or if they are in one of the groups."
 msgstr "Personen mit einem Konto auf einer anderen Website des Netzwerks kommen auf diese Website, wenn dieser Haken gesetzt ist oder wenn sie in einer der Gruppen sind."
@@ -535,9 +523,6 @@ msgstr "Empfohlen, sobald alle verknüpft sind. Für diese Konten sind dann auch
 
 msgid "The password is the same on all sites of the network, so it is then locked on every site for the members of this one."
 msgstr "Das Passwort gilt auf allen Websites des Netzwerks. Für die Mitglieder dieser Website ist es deshalb dann auf jeder Website gesperrt."
-
-msgid "After this the account belongs to the Microsoft account: the previous WordPress password, open sessions and application passwords stop working. Protected accounts, accounts whose link was removed and people who changed their e-mail address themselves are not linked this way, only in the profile."
-msgstr "Danach gehört das Konto zum Microsoft-Konto: Das bisherige WordPress-Passwort, offene Sitzungen und Anwendungspasswörter gelten nicht mehr. Geschützte Konten, Konten mit gelöster Verknüpfung und Personen, die ihre E-Mail-Adresse selbst geändert haben, werden so nicht verknüpft, sondern nur im Profil."
 
 msgid "Without this, people whose group would make them an administrator are not linked by e-mail address either."
 msgstr "Ohne diesen Haken werden auch Personen nicht über die E-Mail-Adresse verknüpft, die durch ihre Gruppe Administrator würden."
@@ -578,12 +563,6 @@ msgstr "Die Anmeldung hat nicht geklappt. Ist Ihr Konto mit Microsoft verknüpft
 msgid "If there is an account with these details, an e-mail with a link has been sent. Accounts that have to sign in with Microsoft get no e-mail."
 msgstr "Falls es ein passendes Konto gibt, wurde eine E-Mail mit einem Link gesendet. Konten, die sich mit Microsoft anmelden müssen, bekommen keine E-Mail."
 
-msgid "Your previous WordPress password no longer works."
-msgstr "Ihr bisheriges WordPress-Passwort gilt nicht mehr."
-
-msgid "Your previous WordPress password no longer works. If you want to keep using a password as well, set a new one with \"Lost your password?\" on the login page."
-msgstr "Ihr bisheriges WordPress-Passwort gilt nicht mehr. Möchten Sie sich weiterhin auch mit Passwort anmelden, legen Sie auf der Anmeldeseite über „Passwort vergessen?“ ein neues fest."
-
 msgid "[%s] Administrator account linked with Microsoft"
 msgstr "[%s] Administratorkonto mit Microsoft verknüpft"
 
@@ -592,9 +571,6 @@ msgstr "Das Konto „%1$s“ mit Administratorrechten auf %2$s wurde mit dem Mic
 
 msgid "If this is not right, remove the link in the profile of this user and change the settings of Microsoft sign-in."
 msgstr "Falls das nicht stimmt, lösen Sie die Verknüpfung im Profil dieser Person und ändern Sie die Einstellungen der Microsoft-Anmeldung."
-
-msgid "If you sign in with Microsoft, you are sent to Microsoft and sign in there. We store the ID of your Microsoft account and of your organization, your Microsoft user name and the time of linking with your user account. If roles depend on groups, we ask Microsoft at sign-in which of our groups you belong to; the answer is not stored. A log keeps sign-ins and changes for 90 days without name, e-mail address or IP address. A cookie is needed for up to 10 minutes during sign-in."
-msgstr "Wenn Sie sich mit Microsoft anmelden, werden Sie zu Microsoft weitergeleitet und melden sich dort an. Wir speichern zu Ihrem Benutzerkonto die Kennung Ihres Microsoft-Kontos und Ihrer Organisation, Ihren Microsoft-Benutzernamen und den Zeitpunkt der Verknüpfung. Hängen Rollen von Gruppen ab, fragen wir bei der Anmeldung bei Microsoft ab, zu welchen unserer Gruppen Sie gehören; die Antwort wird nicht gespeichert. Ein Protokoll hält Anmeldungen und Änderungen 90 Tage lang fest, ohne Name, E-Mail-Adresse oder IP-Adresse. Während der Anmeldung ist bis zu 10 Minuten lang ein Cookie nötig."
 
 msgid "Microsoft user name"
 msgstr "Microsoft-Benutzername"
@@ -610,4 +586,67 @@ msgstr "Diese Person hat ihre E-Mail-Adresse selbst geändert. Das Konto wird de
 
 msgid "A link was removed here. The account is therefore not linked automatically again, only in the profile."
 msgstr "Hier wurde eine Verknüpfung gelöst. Das Konto wird deshalb nicht automatisch neu verknüpft, sondern nur im Profil."
+
+msgid "\"LGMW Login Bridge for Microsoft Entra ID\" is the new name of \"LGMW SSO for Microsoft Entra ID\". It does nothing while the plugin with the former name is active. Deactivate and delete that one; settings and linked accounts stay as they are."
+msgstr "„LGMW Login Bridge for Microsoft Entra ID“ ist der neue Name von „LGMW SSO for Microsoft Entra ID“. Solange das Plugin mit dem bisherigen Namen aktiv ist, macht dieses nichts. Deaktivieren und löschen Sie das bisherige; Einstellungen und verknüpfte Konten bleiben erhalten."
+
+msgid "Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Administrators are left out unless you switch that on below; they can always link their account themselves in their profile."
+msgstr "Wer sich zum ersten Mal mit Microsoft anmeldet, wird mit dem bestehenden Konto verknüpft, dessen E-Mail-Adresse dem Microsoft-Benutzernamen entspricht (zum Beispiel name@example.com). Nur für Mitglieder Ihrer Organisation, die bereits zu dieser Website gehören. Administratoren sind ausgenommen, außer Sie schalten das unten ein; sie können ihr Konto jederzeit selbst im Profil verknüpfen."
+
+msgid "The person confirms the link with a code that is sent to the e-mail address of their WordPress account, so this site has to be able to send e-mail. The password stays as it is. Protected accounts, accounts whose link was removed and people who changed their e-mail address themselves are not linked this way, only in the profile."
+msgstr "Die Person bestätigt die Verknüpfung mit einem Code, der an die E-Mail-Adresse ihres WordPress-Kontos geht. Die Website muss also E-Mails versenden können. Das Passwort bleibt unverändert. Geschützte Konten, Konten mit gelöster Verknüpfung und Personen, die ihre E-Mail-Adresse selbst geändert haben, werden so nicht verknüpft, sondern nur im Profil."
+
+msgid "Only together with the setting above. Caution: whoever controls a Microsoft account with the user name of an administrator here and can read the mailbox of that address (for example an administrator in Microsoft 365) would then be an administrator of this site. Switch this on only if you trust everyone with these rights in Microsoft, and off again once the administrators are linked. Super admins and administrators of other sites of the network are never linked this way."
+msgstr "Nur zusammen mit der Einstellung darüber. Achtung: Wer ein Microsoft-Konto mit dem Benutzernamen eines Administrators von hier kontrolliert und das Postfach dieser Adresse lesen kann (zum Beispiel ein Administrator in Microsoft 365), wäre dann Administrator dieser Website. Schalten Sie das nur ein, wenn Sie allen mit diesen Rechten in Microsoft vertrauen, und wieder aus, sobald die Administratoren verknüpft sind. Super-Admins und Administratoren anderer Websites im Netzwerk werden nie auf diesem Weg verknüpft."
+
+msgid "Existing accounts are linked by e-mail address on first sign-in, after a code sent to that address."
+msgstr "Bestehende Konten werden bei der ersten Anmeldung über die E-Mail-Adresse verknüpft, nach einem Code an diese Adresse."
+
+msgid "Shown in Entra next to the secret. Administrators are reminded on the dashboard 30 days before it expires, because sign-in stops working after that date."
+msgstr "Steht in Entra neben dem Clientschlüssel. Administratoren werden 30 Tage vorher im Dashboard erinnert, denn nach diesem Datum funktioniert die Anmeldung nicht mehr."
+
+msgid "Confirmation code sent"
+msgstr "Bestätigungscode gesendet"
+
+msgid "The code is not correct. Please check the e-mail and try again."
+msgstr "Der Code stimmt nicht. Bitte sehen Sie in der E-Mail nach und versuchen Sie es erneut."
+
+msgid "The code has expired or was entered wrongly too often. Please sign in with Microsoft again to get a new one."
+msgstr "Der Code ist abgelaufen oder wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut mit Microsoft an, dann erhalten Sie einen neuen."
+
+msgid "Too many codes were requested for this account. Please try again in an hour."
+msgstr "Für dieses Konto wurden zu viele Codes angefordert. Bitte versuchen Sie es in einer Stunde erneut."
+
+msgid "The e-mail with the confirmation code could not be sent. Please contact your administrator."
+msgstr "Die E-Mail mit dem Bestätigungscode konnte nicht gesendet werden. Bitte wenden Sie sich an Ihre Administration."
+
+msgid "[%s] Your confirmation code"
+msgstr "[%s] Ihr Bestätigungscode"
+
+msgid "someone signed in with the Microsoft account %1$s on %2$s. To link it with your account \"%3$s\", enter this code on the page that asks for it:"
+msgstr "jemand hat sich auf %2$s mit dem Microsoft-Konto %1$s angemeldet. Um es mit Ihrem Konto „%3$s“ zu verknüpfen, geben Sie diesen Code auf der Seite ein, die danach fragt:"
+
+msgid "The code is valid for 15 minutes. If this was not you, ignore this e-mail: nothing is linked without the code. Do not pass the code on to anyone."
+msgstr "Der Code gilt 15 Minuten. Wenn Sie das nicht waren, ignorieren Sie diese E-Mail: Ohne den Code wird nichts verknüpft. Geben Sie den Code an niemanden weiter."
+
+msgid "Confirm your account"
+msgstr "Konto bestätigen"
+
+msgid "There is already an account with your e-mail address on this site. We have sent a code to that address. Enter it here to link the account with your Microsoft account."
+msgstr "Auf dieser Website gibt es bereits ein Konto mit Ihrer E-Mail-Adresse. Wir haben einen Code an diese Adresse gesendet. Geben Sie ihn hier ein, um das Konto mit Ihrem Microsoft-Konto zu verknüpfen."
+
+msgid "Code from the e-mail"
+msgstr "Code aus der E-Mail"
+
+msgid "Link account"
+msgstr "Konto verknüpfen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Back to the login page"
+msgstr "Zurück zur Anmeldeseite"
+
+msgid "If you sign in with Microsoft, you are sent to Microsoft and sign in there. We store the ID of your Microsoft account and of your organization, your Microsoft user name and the time of linking with your user account. If roles depend on groups, we ask Microsoft at sign-in which of our groups you belong to; the answer is not stored. If your existing account is linked by its e-mail address, we send a code to that address; until you enter it, for 15 minutes at most, a hash of the code is stored with your account. A log keeps sign-ins and changes for 90 days without name, e-mail address or IP address. Cookies are needed for up to 15 minutes during sign-in."
+msgstr "Wenn Sie sich mit Microsoft anmelden, werden Sie zu Microsoft weitergeleitet und melden sich dort an. Wir speichern zu Ihrem Benutzerkonto die Kennung Ihres Microsoft-Kontos und Ihrer Organisation, Ihren Microsoft-Benutzernamen und den Zeitpunkt der Verknüpfung. Hängen Rollen von Gruppen ab, fragen wir bei der Anmeldung bei Microsoft ab, zu welchen unserer Gruppen Sie gehören; die Antwort wird nicht gespeichert. Wird Ihr bestehendes Konto über seine E-Mail-Adresse verknüpft, senden wir einen Code an diese Adresse; bis Sie ihn eingeben, höchstens 15 Minuten, ist ein Hashwert des Codes bei Ihrem Konto gespeichert. Ein Protokoll hält Anmeldungen und Änderungen 90 Tage lang fest, ohne Name, E-Mail-Adresse oder IP-Adresse. Während der Anmeldung sind bis zu 15 Minuten lang Cookies nötig."
 
