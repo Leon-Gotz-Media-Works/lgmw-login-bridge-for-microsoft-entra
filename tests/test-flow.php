@@ -1117,6 +1117,16 @@ $r = t_confirm( $code );
 t( '05 right code too late', 'code_expired' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && 0 === get_current_user_id() );
 delete_site_transient( $throttle_key );
 
+// Two requests at the same moment get one try, not two.
+t_flow( $oid5( 3 ), 'lgmw-sso-test-c3@example.com' );
+$code = t_code();
+$take = new ReflectionMethod( 'LGMW_SSO_Login', 'take_try' );
+if ( PHP_VERSION_ID < 80100 ) {
+	$take->setAccessible( true );
+}
+$seen = $pending( $u );
+t( '05 a try is taken once', true === $take->invoke( null, $u, $seen ) && false === $take->invoke( null, $u, $seen ) && 1 === (int) $pending( $u )['tries'] );
+
 // A new sign-in replaces the code.
 t_flow( $oid5( 3 ), 'lgmw-sso-test-c3@example.com' );
 $first      = t_code();

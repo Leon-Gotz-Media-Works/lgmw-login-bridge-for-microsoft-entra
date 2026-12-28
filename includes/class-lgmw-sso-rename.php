@@ -46,7 +46,12 @@ class LGMW_SSO_Rename {
 		} else {
 			$keep['sites'][ get_current_blog_id() ] = self::site_options();
 		}
-		update_site_option( self::KEEP, $keep );
+		// Holds the encrypted secret for a moment: never autoloaded.
+		if ( is_multisite() ) {
+			update_site_option( self::KEEP, $keep );
+		} else {
+			update_option( self::KEEP, $keep, false );
+		}
 		add_action( 'shutdown', array( __CLASS__, 'restore' ) );
 	}
 

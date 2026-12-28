@@ -644,6 +644,9 @@ msgstr "Konto verknüpfen"
 msgid "Cancel"
 msgstr "Abbrechen"
 
+msgid "Back to the login page"
+msgstr "Zurück zur Anmeldeseite"
+
 msgid "If you sign in with Microsoft, you are sent to Microsoft and sign in there. We store the ID of your Microsoft account and of your organization, your Microsoft user name and the time of linking with your user account. If roles depend on groups, we ask Microsoft at sign-in which of our groups you belong to; the answer is not stored. If your existing account is linked by its e-mail address, we send a code to that address; until you enter it, for 15 minutes at most, a hash of the code is stored with your account. A log keeps sign-ins and changes for 90 days without name, e-mail address or IP address. Cookies are needed for up to 15 minutes during sign-in."
 msgstr "Wenn Sie sich mit Microsoft anmelden, werden Sie zu Microsoft weitergeleitet und melden sich dort an. Wir speichern zu Ihrem Benutzerkonto die Kennung Ihres Microsoft-Kontos und Ihrer Organisation, Ihren Microsoft-Benutzernamen und den Zeitpunkt der Verknüpfung. Hängen Rollen von Gruppen ab, fragen wir bei der Anmeldung bei Microsoft ab, zu welchen unserer Gruppen Sie gehören; die Antwort wird nicht gespeichert. Wird Ihr bestehendes Konto über seine E-Mail-Adresse verknüpft, senden wir einen Code an diese Adresse; bis Sie ihn eingeben, höchstens 15 Minuten, ist ein Hashwert des Codes bei Ihrem Konto gespeichert. Ein Protokoll hält Anmeldungen und Änderungen 90 Tage lang fest, ohne Name, E-Mail-Adresse oder IP-Adresse. Während der Anmeldung sind bis zu 15 Minuten lang Cookies nötig."
 

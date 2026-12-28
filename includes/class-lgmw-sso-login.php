@@ -476,20 +476,39 @@ class LGMW_SSO_Login {
 		if ( ! is_array( $pending ) || empty( $pending['hash'] ) || (int) $pending['until'] < time() || (int) $pending['tries'] >= self::CODE_TRIES ) {
 			return self::end_confirm( $user_id, 'code_expired', 'code_gone' );
 		}
+		// The try is taken before the code is looked at, so that requests sent at the
+		// same moment cannot share one.
+		if ( ! self::take_try( $user_id, $pending ) ) {
+			self::count_failure();
+			return self::confirm_form( 'code_wrong' );
+		}
 		$code = isset( $_POST['code'] ) && is_string( $_POST['code'] ) ? preg_replace( '/\D/', '', sanitize_text_field( wp_unslash( $_POST['code'] ) ) ) : '';
 		if ( ! hash_equals( (string) $pending['hash'], self::code_hash( $code, (string) $data['key'] ) ) ) {
 			self::count_failure();
-			$pending['tries'] = (int) $pending['tries'] + 1;
-			if ( $pending['tries'] >= self::CODE_TRIES ) {
+			if ( (int) $pending['tries'] + 1 >= self::CODE_TRIES ) {
 				return self::end_confirm( $user_id, 'code_expired', 'code_tries' );
 			}
-			update_user_meta( $user_id, LGMW_SSO_Accounts::META_PENDING, $pending );
 			return self::confirm_form( 'code_wrong' );
 		}
 		delete_user_meta( $user_id, LGMW_SSO_Accounts::META_PENDING );
 		self::clear_cookie( self::CONFIRM_COOKIE );
 		self::finish_confirmed( $user_id, $data );
 		self::confirm_failed();
+	}
+
+	/** Counts one try. False if another request changed the entry in between. */
+	private static function take_try( $user_id, array $pending ) {
+		global $wpdb;
+		$next          = $pending;
+		$next['tries'] = (int) $pending['tries'] + 1;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- compare and swap, update_user_meta() cannot do that
+		$done = $wpdb->update(
+			$wpdb->usermeta,
+			array( 'meta_value' => maybe_serialize( $next ) ),
+			array( 'user_id' => $user_id, 'meta_key' => LGMW_SSO_Accounts::META_PENDING, 'meta_value' => maybe_serialize( $pending ) )
+		);
+		wp_cache_delete( $user_id, 'user_meta' );
+		return 1 === $done;
 	}
 
 	private static function end_confirm( $user_id, $code, $detail ) {
@@ -510,7 +529,7 @@ class LGMW_SSO_Login {
 		$errors = new WP_Error();
 		$errors->add( 'lgmw_sso', esc_html( self::message( self::$error ) ) );
 		login_header( __( 'Confirm your account', 'lgmw-login-bridge-for-microsoft-entra' ), '', $errors );
-		echo '<p id="nav"><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in' ) . '</a></p>'; // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- core string
+		echo '<p id="nav"><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Back to the login page', 'lgmw-login-bridge-for-microsoft-entra' ) . '</a></p>';
 		login_footer();
 		exit;
 	}
