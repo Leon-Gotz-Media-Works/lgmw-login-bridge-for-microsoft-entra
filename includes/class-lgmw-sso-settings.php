@@ -169,7 +169,7 @@ class LGMW_SSO_Settings {
 
 	public static function button_text() {
 		$t = trim( (string) self::app()['button_text'] );
-		return '' !== $t ? $t : __( 'Sign in with Microsoft', 'lgmw-sso-for-microsoft-entra' );
+		return '' !== $t ? $t : __( 'Sign in with Microsoft', 'lgmw-login-bridge-for-microsoft-entra' );
 	}
 
 	// ---- client secret -------------------------------------------------

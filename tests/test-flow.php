@@ -1,7 +1,7 @@
 <?php
 // Functional test against a real WordPress, Microsoft is faked via pre_http_request.
 // Run: wp eval-file tests/test-flow.php  (plugin active). Everything runs inside a
-// DB transaction that is rolled back at the end.
+// DB transaction that is rolled back at the end. No e-mail leaves the server.
 
 if ( ! class_exists( 'LGMW_SSO_Login' ) ) {
 	echo "plugin not loaded\n";
@@ -176,7 +176,51 @@ function t_error() {
 	return $v;
 }
 
-/** Runs start + callback. Returns [ 'redirect' => url|null, 'error' => code ]. */
+// Mails are kept here instead of being sent.
+$GLOBALS['t_mails']        = array();
+$GLOBALS['t_mail_ok']      = true;
+$GLOBALS['t_auto_confirm'] = true;
+add_filter( 'pre_wp_mail', function ( $r, $atts ) {
+	if ( ! $GLOBALS['t_mail_ok'] ) {
+		return false;
+	}
+	$GLOBALS['t_mails'][] = $atts;
+	return true;
+}, 9999, 2 );
+
+/** Newest confirmation code. Its mail is taken out of the list, so the tests count the other mails as before. */
+function t_code() {
+	for ( $i = count( $GLOBALS['t_mails'] ) - 1; $i >= 0; $i-- ) {
+		if ( preg_match( '/^(\d{4}) (\d{4})$/m', (string) $GLOBALS['t_mails'][ $i ]['message'], $m ) ) {
+			$GLOBALS['t_code_mail'] = $GLOBALS['t_mails'][ $i ];
+			array_splice( $GLOBALS['t_mails'], $i, 1 );
+			return $m[1] . $m[2];
+		}
+	}
+	return '';
+}
+
+/** Sends the form with the code. */
+function t_confirm( $code, $nonce = true ) {
+	$_GET  = array( 'action' => 'lgmw-sso-confirm' );
+	$_POST = array( 'code' => $code );
+	if ( $nonce ) {
+		$_POST['_wpnonce'] = wp_create_nonce( 'lgmw_sso_confirm' );
+	}
+	$redirect = null;
+	try {
+		LGMW_SSO_Login::confirm();
+	} catch ( T_Redirect $e ) {
+		$redirect = $e->getMessage();
+	}
+	$_POST = array();
+	return array( 'redirect' => $redirect, 'error' => t_error() );
+}
+
+/**
+ * Runs start + callback. Returns [ 'redirect' => url|null, 'error' => code ].
+ * If the plugin asks for the code, it is entered as well, unless t_auto_confirm is off.
+ */
 function t_flow( $oid, $upn, $mode = 'login', array $data = array(), ?callable $tweak = null ) {
 	try {
 		LGMW_SSO_Login::begin( $mode, $data );
@@ -197,7 +241,13 @@ function t_flow( $oid, $upn, $mode = 'login', array $data = array(), ?callable $
 	} catch ( T_Redirect $e ) {
 		$redirect = $e->getMessage();
 	}
-	return array( 'redirect' => $redirect, 'error' => t_error(), 'state' => $q['state'] );
+	$error = t_error();
+	if ( null !== $redirect && false !== strpos( $redirect, 'action=lgmw-sso-confirm' ) && $GLOBALS['t_auto_confirm'] ) {
+		$c        = t_confirm( t_code() );
+		$redirect = $c['redirect'];
+		$error    = $c['error'];
+	}
+	return array( 'redirect' => $redirect, 'error' => $error, 'state' => $q['state'] );
 }
 
 function t_user( $login, $email, $role ) {
@@ -451,10 +501,6 @@ if ( PHP_VERSION_ID < 80100 ) {
 $throttle_key = $m->invoke( null );
 delete_site_transient( $throttle_key );
 $GLOBALS['t_mails'] = array();
-add_filter( 'pre_wp_mail', function ( $r, $atts ) {
-	$GLOBALS['t_mails'][] = $atts;
-	return true;
-}, 10, 2 );
 wp_set_current_user( 0 );
 t_site( array( 'transition_until' => wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ), 'groups' => array(), 'no_group' => 'default', 'auto_create' => false ) );
 
@@ -688,7 +734,7 @@ $fresh = function ( array $changes ) {
 };
 $GLOBALS['fake']['groups'] = array();
 
-// Linking by e-mail address ends every other access.
+// Linking by e-mail address. Since 0.5.0 the code proves whose account it is, the password stays.
 $fresh( array( 'link_email' => true ) );
 $u = t_user( 'lgmw-sso-test-r1', 'lgmw-sso-test-r1@example.com', 'subscriber' );
 wp_set_password( 'Old-Pass-123', $u );
@@ -697,10 +743,9 @@ WP_Application_Passwords::create_new_application_password( $u, array( 'name' => 
 $GLOBALS['t_mails'] = array();
 $r = t_flow( $oid4( 1 ), 'lgmw-sso-test-r1@example.com' );
 t( '04 linked and signed in', null !== $r['redirect'] && get_current_user_id() === $u );
-t( '04 old password void', ! wp_check_password( 'Old-Pass-123', get_userdata( $u )->user_pass, $u ) );
-t( '04 old session void', false === wp_validate_auth_cookie( $old, 'logged_in' ) );
-t( '04 application passwords gone', array() === WP_Application_Passwords::get_user_application_passwords( $u ) );
-t( '04 mail mentions the password', 1 === count( $GLOBALS['t_mails'] ) && false !== stripos( $GLOBALS['t_mails'][0]['message'], 'passwor' ) );
+t( '05 password kept', wp_check_password( 'Old-Pass-123', get_userdata( $u )->user_pass, $u ) );
+t( '05 session and application passwords kept', $u === wp_validate_auth_cookie( $old, 'logged_in' ) && 1 === count( WP_Application_Passwords::get_user_application_passwords( $u ) ) );
+t( '05 one mail about the link, without the password', 1 === count( $GLOBALS['t_mails'] ) && false === stripos( $GLOBALS['t_mails'][0]['message'], 'passwor' ) );
 $new_session = $session( $u );
 wp_set_current_user( 0 );
 $r = t_flow( $oid4( 1 ), 'lgmw-sso-test-r1@example.com' );
@@ -984,6 +1029,233 @@ $_REQUEST = array();
 t( 'button shown', false !== strpos( LGMW_SSO_Login::button( '' ), 'action=lgmw-sso-start' ) );
 $_REQUEST = array( 'redirect_to' => 'https://evil.example.org/' );
 t( 'button drops foreign redirect', false === strpos( LGMW_SSO_Login::button( '' ), 'evil' ) );
+
+// ---- 17. 0.5.0: confirmation code ------------------------------------------------
+$oid5 = function ( $n ) {
+	return '00000000-0000-0000-0005-' . str_pad( (string) $n, 12, '0', STR_PAD_LEFT );
+};
+$pending = function ( $id ) {
+	return get_user_meta( $id, LGMW_SSO_Accounts::META_PENDING, true );
+};
+$cookie = function () {
+	return $_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] ?? '';
+};
+delete_site_transient( $throttle_key );
+$GLOBALS['fake']['groups']  = array();
+$GLOBALS['t_auto_confirm']  = false;
+$fresh( array( 'link_email' => true ) );
+
+// Nothing happens before the code.
+$u = t_user( 'lgmw-sso-test-c1', 'lgmw-sso-test-c1@example.com', 'subscriber' );
+$GLOBALS['t_mails'] = array();
+$r = t_flow( $oid5( 1 ), 'lgmw-sso-test-c1@example.com', 'login', array( 'redirect' => admin_url( 'profile.php?t=1' ) ) );
+t( '05 sent to the code page', null !== $r['redirect'] && false !== strpos( $r['redirect'], 'action=lgmw-sso-confirm' ) && false === strpos( $r['redirect'], 'c1' ) );
+t( '05 not signed in, not linked', 0 === get_current_user_id() && ! LGMW_SSO_Accounts::has_link( $u ) );
+t( '05 one mail to the address of the account', 1 === count( $GLOBALS['t_mails'] ) && 'lgmw-sso-test-c1@example.com' === $GLOBALS['t_mails'][0]['to'] );
+$code = t_code();
+$p    = $pending( $u );
+t( '05 code has 8 digits, only its hash is stored', 1 === preg_match( '/^\d{8}$/', $code ) && is_array( $p ) && 64 === strlen( $p['hash'] ) && false === strpos( wp_json_encode( $p ), $code ) );
+t( '05 cookie does not show the code or the account', '' !== $cookie() && false === strpos( $cookie(), $code ) && false === strpos( $cookie(), 'c1' ) );
+$sealed = LGMW_SSO_Settings::unseal( $cookie() );
+t( '05 cookie carries no code', is_array( $sealed ) && $u === (int) $sealed['user'] && ! in_array( $code, array_map( 'strval', array_filter( $sealed, 'is_scalar' ) ), true ) );
+
+// Without the nonce nothing is checked.
+$r = t_confirm( $code, false );
+t( '05 form without nonce not accepted', 'code_wrong' === $r['error'] && 0 === (int) $pending( $u )['tries'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+// Wrong code.
+$wrong = $code === '00000000' ? '00000001' : '00000000';
+$r     = t_confirm( $wrong );
+t( '05 wrong code refused and counted', 'code_wrong' === $r['error'] && 1 === (int) $pending( $u )['tries'] && 0 === get_current_user_id() );
+
+// The code without the browser that signed in with Microsoft.
+$kept = $cookie();
+unset( $_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] );
+$r = t_confirm( $code );
+t( '05 code without the cookie is worth nothing', 'state' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && 0 === get_current_user_id() );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = substr( $kept, 0, -4 ) . 'AAAA';
+$r = t_confirm( $code );
+t( '05 changed cookie refused', '' !== $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+// Cookie of another sign-in: someone else's Microsoft account, the victim's code.
+$u2 = t_user( 'lgmw-sso-test-c2', 'lgmw-sso-test-c2@example.com', 'subscriber' );
+t_flow( $oid5( 2 ), 'lgmw-sso-test-c2@example.com' );
+$code2 = t_code();
+$r     = t_confirm( $code );
+t( '05 code of another account does not fit', 'code_wrong' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && ! LGMW_SSO_Accounts::has_link( $u2 ) );
+$foreign = LGMW_SSO_Settings::unseal( $cookie() );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = LGMW_SSO_Settings::seal( array_merge( $foreign, array( 'user' => $u ) ) );
+$r = t_confirm( $code );
+t( '05 code is bound to the key of its own sign-in', 'code_wrong' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+// The right code in the right browser.
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = $kept;
+$GLOBALS['t_mails'] = array();
+$r = t_confirm( substr( $code, 0, 4 ) . ' ' . substr( $code, 4 ) );
+t( '05 right code links and signs in', admin_url( 'profile.php?t=1' ) === $r['redirect'] && get_current_user_id() === $u && $oid5( 1 ) === get_user_meta( $u, 'lgmw_sso_oid', true ) );
+t( '05 nothing left behind', '' === $pending( $u ) && '' === $cookie() );
+t( '05 mail about the link', 1 === count( $GLOBALS['t_mails'] ) && 'lgmw-sso-test-c1@example.com' === $GLOBALS['t_mails'][0]['to'] );
+wp_set_current_user( 0 );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = $kept;
+$r = t_confirm( $code );
+t( '05 code works once', 'code_expired' === $r['error'] && 0 === get_current_user_id() );
+
+// Five wrong codes end it.
+$u = t_user( 'lgmw-sso-test-c3', 'lgmw-sso-test-c3@example.com', 'subscriber' );
+t_flow( $oid5( 3 ), 'lgmw-sso-test-c3@example.com' );
+$code = t_code();
+$kept = $cookie();
+$wrong = $code === '00000000' ? '00000001' : '00000000';
+for ( $i = 0; $i < 4; $i++ ) {
+	$r = t_confirm( $wrong );
+}
+t( '05 four wrong codes: still open', 'code_wrong' === $r['error'] && 4 === (int) $pending( $u )['tries'] );
+$r = t_confirm( $wrong );
+t( '05 fifth wrong code ends it', 'code_expired' === $r['error'] && '' === $pending( $u ) && '' === $cookie() );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = $kept;
+$r = t_confirm( $code );
+t( '05 right code too late', 'code_expired' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && 0 === get_current_user_id() );
+delete_site_transient( $throttle_key );
+
+// A new sign-in replaces the code.
+t_flow( $oid5( 3 ), 'lgmw-sso-test-c3@example.com' );
+$first      = t_code();
+$first_kept = $cookie();
+t_flow( $oid5( 3 ), 'lgmw-sso-test-c3@example.com' );
+$second = t_code();
+$now    = $cookie();
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = $first_kept;
+$r = t_confirm( $first );
+t( '05 former code void after a new one', 'code_wrong' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = $now;
+
+// Expired.
+$p          = $pending( $u );
+$p['until'] = time() - 1;
+update_user_meta( $u, LGMW_SSO_Accounts::META_PENDING, $p );
+$r = t_confirm( $second );
+t( '05 expired code refused', 'code_expired' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+$_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] = LGMW_SSO_Settings::seal( array_merge( LGMW_SSO_Settings::unseal( $now ), array( 'until' => time() - 1 ) ) );
+$r = t_confirm( $second );
+t( '05 expired cookie refused', 'code_expired' === $r['error'] && '' === $cookie() );
+
+// Things that change while the code is on its way.
+$waiting = function ( $n ) use ( $oid5 ) {
+	$id = t_user( 'lgmw-sso-test-w' . $n, 'lgmw-sso-test-w' . $n . '@example.com', 'subscriber' );
+	t_flow( $oid5( 20 + $n ), 'lgmw-sso-test-w' . $n . '@example.com' );
+	return array( $id, t_code() );
+};
+list( $u, $code ) = $waiting( 1 );
+t_site( array( 'link_email' => false ) );
+$r = t_confirm( $code );
+t( '05 setting switched off meanwhile', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && 0 === get_current_user_id() );
+t_site( array( 'link_email' => true ) );
+
+list( $u, $code ) = $waiting( 2 );
+wp_set_current_user( $u_boss );
+wp_update_user( array( 'ID' => $u, 'user_email' => 'lgmw-sso-test-w2b@example.com' ) );
+wp_set_current_user( 0 );
+$r = t_confirm( $code );
+t( '05 address changed meanwhile', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+list( $u, $code ) = $waiting( 3 );
+$other = t_user( 'lgmw-sso-test-w3x', 'lgmw-sso-test-w3x@example.com', 'subscriber' );
+LGMW_SSO_Accounts::link( $other, $oid5( 23 ), $tenant, 'test' );
+$r = t_confirm( $code );
+t( '05 Microsoft account linked elsewhere meanwhile', 'already_linked' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+list( $u, $code ) = $waiting( 4 );
+t_site( array( 'protected' => array( $u ) ) );
+$r = t_confirm( $code );
+t( '05 account protected meanwhile', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+t_site( array( 'protected' => array() ) );
+
+list( $u, $code ) = $waiting( 5 );
+get_userdata( $u )->set_role( 'administrator' );
+$r = t_confirm( $code );
+t( '05 made an administrator meanwhile', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+list( $u, $code ) = $waiting( 6 );
+$asked = array();
+$deny  = function ( $allow, $user, $claims ) use ( &$asked ) {
+	$asked[] = array_keys( $claims );
+	return false;
+};
+add_filter( 'lgmw_sso_allow_login', $deny, 10, 3 );
+$r = t_confirm( $code );
+remove_filter( 'lgmw_sso_allow_login', $deny, 10 );
+t( '05 filter asked again at the code', 'no_site_access' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) && array( array( 'oid', 'tid', 'preferred_username' ) ) === $asked );
+
+list( $u, $code ) = $waiting( 7 );
+wp_set_current_user( $u_boss );
+wp_delete_user( $u );
+wp_set_current_user( 0 );
+$r = t_confirm( $code );
+t( '05 account deleted meanwhile', '' !== $r['error'] && 0 === get_current_user_id() );
+
+// Password lock: sessions from before the link end, the new one stays.
+$fresh( array( 'link_email' => true, 'block_password' => true ) );
+$u   = t_user( 'lgmw-sso-test-c4', 'lgmw-sso-test-c4@example.com', 'subscriber' );
+$old = $session( $u );
+t_flow( $oid5( 4 ), 'lgmw-sso-test-c4@example.com' );
+$r = t_confirm( t_code() );
+t( '05 password lock: earlier sessions end', null !== $r['redirect'] && get_current_user_id() === $u && false === wp_validate_auth_cookie( $old, 'logged_in' ) );
+wp_set_current_user( 0 );
+$fresh( array( 'link_email' => true ) );
+
+// Not more than five codes an hour, and none if the mail cannot be sent.
+$u = t_user( 'lgmw-sso-test-c5', 'lgmw-sso-test-c5@example.com', 'subscriber' );
+$GLOBALS['t_mails'] = array();
+for ( $i = 0; $i < 5; $i++ ) {
+	$r = t_flow( $oid5( 5 ), 'lgmw-sso-test-c5@example.com' );
+}
+t( '05 five codes are sent', 5 === count( $GLOBALS['t_mails'] ) && false !== strpos( (string) $r['redirect'], 'lgmw-sso-confirm' ) );
+$r = t_flow( $oid5( 5 ), 'lgmw-sso-test-c5@example.com' );
+t( '05 the sixth is not', 'code_limit' === $r['error'] && 5 === count( $GLOBALS['t_mails'] ) );
+$u = t_user( 'lgmw-sso-test-c6', 'lgmw-sso-test-c6@example.com', 'subscriber' );
+$GLOBALS['t_mail_ok'] = false;
+unset( $_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] );
+$r = t_flow( $oid5( 6 ), 'lgmw-sso-test-c6@example.com' );
+$GLOBALS['t_mail_ok'] = true;
+t( '05 mail not sent: no code, no cookie', 'mail_failed' === $r['error'] && '' === $pending( $u ) && '' === $cookie() );
+
+// The page itself changes nothing.
+t_flow( $oid5( 6 ), 'lgmw-sso-test-c6@example.com' );
+$code  = t_code();
+$_GET  = array( 'action' => 'lgmw-sso-confirm' );
+$_POST = array();
+LGMW_SSO_Login::confirm();
+t( '05 opening the page does not use up the code', '' === t_error() && 0 === (int) $pending( $u )['tries'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+unset( $_COOKIE[ LGMW_SSO_Login::CONFIRM_COOKIE ] );
+LGMW_SSO_Login::confirm();
+t( '05 page without a sign-in before it', 'state' === t_error() );
+
+// Removing the link or erasing the data removes a waiting code.
+LGMW_SSO_Accounts::unlink( $u );
+t( '05 unlink removes a waiting code', '' === $pending( $u ) );
+$GLOBALS['t_auto_confirm'] = true;
+delete_site_transient( $throttle_key );
+
+// ---- 18. 0.5.0: former name -------------------------------------------------------
+t( '05 text domain is the new slug', 'lgmw-login-bridge-for-microsoft-entra' === get_file_data( LGMW_SSO_FILE, array( 't' => 'Text Domain' ) )['t'] && 'lgmw-login-bridge-for-microsoft-entra.php' === basename( LGMW_SSO_FILE ) );
+t( '05 no core include for users', false === strpos( file_get_contents( LGMW_SSO_DIR . 'includes/class-lgmw-sso-accounts.php' ) . file_get_contents( LGMW_SSO_DIR . 'includes/class-lgmw-sso-admin.php' ), 'wp-admin/includes/user.php' ) );
+$before = array( get_option( 'lgmw_sso_site' ), get_option( 'lgmw_sso_app' ), get_option( 'lgmw_sso_secret' ) );
+LGMW_SSO_Rename::keep( 'some-other-plugin/some-other-plugin.php' );
+t( '05 other plugins are none of its business', false === get_site_option( LGMW_SSO_Rename::KEEP ) );
+LGMW_SSO_Rename::keep( LGMW_SSO_Rename::FORMER );
+foreach ( LGMW_SSO_Rename::SITE_OPTIONS as $name ) {
+	delete_option( $name ); // what uninstall.php of the former plugin does
+}
+if ( is_multisite() ) {
+	$net = array( get_site_option( 'lgmw_sso_app' ), get_site_option( 'lgmw_sso_secret' ) );
+	delete_site_option( 'lgmw_sso_app' );
+	delete_site_option( 'lgmw_sso_secret' );
+}
+LGMW_SSO_Rename::deleted( LGMW_SSO_Rename::FORMER );
+t( '05 settings survive deleting the former plugin', $before === array( get_option( 'lgmw_sso_site' ), get_option( 'lgmw_sso_app' ), get_option( 'lgmw_sso_secret' ) ) && false === get_site_option( LGMW_SSO_Rename::KEEP ) );
+if ( is_multisite() ) {
+	t( '05 network settings survive as well', $net === array( get_site_option( 'lgmw_sso_app' ), get_site_option( 'lgmw_sso_secret' ) ) );
+}
 
 // ---- done ------------------------------------------------------------------------
 ob_end_clean();

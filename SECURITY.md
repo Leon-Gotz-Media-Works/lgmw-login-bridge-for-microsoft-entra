@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of LGMW SSO for Microsoft Entra ID receives security fixes. Please update before reporting.
+Only the latest release of LGMW Login Bridge for Microsoft Entra ID receives security fixes. Please update before reporting.
 
 | Version | Supported |
 | ------- | --------- |

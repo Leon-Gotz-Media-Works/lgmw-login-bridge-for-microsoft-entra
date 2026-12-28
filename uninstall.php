@@ -12,6 +12,8 @@ function lgmw_sso_uninstall_site() {
 	delete_option( 'lgmw_sso_uri' );
 }
 
+delete_site_option( 'lgmw_sso_keep' );
+
 if ( is_multisite() ) {
 	delete_site_option( 'lgmw_sso_app' );
 	delete_site_option( 'lgmw_sso_secret' );
@@ -28,7 +30,7 @@ if ( is_multisite() ) {
 }
 
 if ( defined( 'LGMW_SSO_REMOVE_DATA' ) && LGMW_SSO_REMOVE_DATA ) {
-	foreach ( array( 'lgmw_sso_oid', 'lgmw_sso_tid', 'lgmw_sso_linked', 'lgmw_sso_manual' ) as $lgmw_sso_key ) {
+	foreach ( array( 'lgmw_sso_oid', 'lgmw_sso_tid', 'lgmw_sso_linked', 'lgmw_sso_manual', 'lgmw_sso_pending' ) as $lgmw_sso_key ) {
 		delete_metadata( 'user', 0, $lgmw_sso_key, '', true );
 	}
 }
