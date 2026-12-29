@@ -34,6 +34,9 @@ User meta `lgmw_sso_oid`, `lgmw_sso_tid`, `lgmw_sso_linked` (time, how, Microsof
 
 ## Changes
 
+### 0.5.1 (29.12.2026)
+Kommentar für die Prüfung der Coding Standards in `take_try()` korrigiert (Plugin Check meldete drei Warnungen zu einer gewollten Abfrage). Kein geändertes Verhalten.
+
 ### 0.5.0 (28.12.2026)
 Neuer Name „LGMW Login Bridge for Microsoft Entra ID“, neuer Ordner `lgmw-login-bridge-for-microsoft-entra` (bisher „LGMW SSO for Microsoft Entra ID“). Präfixe, Optionen und Verknüpfungen bleiben gleich; solange das bisherige Plugin aktiv ist, ruht das neue, und beim Löschen des bisherigen bleiben die Einstellungen erhalten. Die Verknüpfung über die E-Mail-Adresse verlangt jetzt einen Code, der an die Adresse des WordPress-Kontos geht; das Passwort wird nicht mehr zurückgesetzt. Der Hinweis auf den ablaufenden Clientschlüssel steht nur noch im Dashboard, in der Plugin-Liste und auf der Einstellungsseite. Sprachdateien liegen nicht mehr im Paket, sondern am GitHub-Release (nach `wp-content/languages/plugins/`).
 
