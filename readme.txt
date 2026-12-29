@@ -4,7 +4,7 @@ Tags: sso, microsoft, entra id, azure ad, login
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,9 @@ Sign-in with Microsoft fails with a message. If groups are configured and cannot
 Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-login-bridge-for-microsoft-entra/security
 
 == Changelog ==
+
+= 0.5.1 =
+* Code comment for the coding standards check corrected. No change in behaviour.
 
 = 0.5.0 =
 * New name: "LGMW Login Bridge for Microsoft Entra ID" (before: "LGMW SSO for Microsoft Entra ID"). Settings and linked accounts stay; see the FAQ for the change.

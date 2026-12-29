@@ -3,7 +3,7 @@
  * Plugin Name:       LGMW Login Bridge for Microsoft Entra ID
  * Plugin URI:        https://github.com/Leon-Gotz-Media-Works/lgmw-login-bridge-for-microsoft-entra
  * Description:       Sign in to WordPress with Microsoft Entra ID (OpenID Connect). Links accounts by object ID, optional roles from Entra groups, works on single sites and multisite networks.
- * Version:           0.5.0
+ * Version:           0.5.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Leon Götz Media Works
@@ -43,7 +43,7 @@ if ( lgmw_sso_former_plugin_active() ) {
 	return;
 }
 
-define( 'LGMW_SSO_VERSION', '0.5.0' );
+define( 'LGMW_SSO_VERSION', '0.5.1' );
 define( 'LGMW_SSO_FILE', __FILE__ );
 define( 'LGMW_SSO_DIR', plugin_dir_path( __FILE__ ) );
 

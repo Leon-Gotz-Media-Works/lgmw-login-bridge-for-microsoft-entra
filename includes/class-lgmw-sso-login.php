@@ -501,12 +501,14 @@ class LGMW_SSO_Login {
 		global $wpdb;
 		$next          = $pending;
 		$next['tries'] = (int) $pending['tries'] + 1;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- compare and swap, update_user_meta() cannot do that
+		// Compare and swap, update_user_meta() cannot do that. The row is found by user_id.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		$done = $wpdb->update(
 			$wpdb->usermeta,
 			array( 'meta_value' => maybe_serialize( $next ) ),
 			array( 'user_id' => $user_id, 'meta_key' => LGMW_SSO_Accounts::META_PENDING, 'meta_value' => maybe_serialize( $pending ) )
 		);
+		// phpcs:enable
 		wp_cache_delete( $user_id, 'user_meta' );
 		return 1 === $done;
 	}
